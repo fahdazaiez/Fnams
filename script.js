@@ -29,11 +29,13 @@ async function load() {
 }
 
 // Send the new list; the screen changes only if GitHub accepted it
-async function commit(next) {
+async function commit(next, needsPassword = true) {
   if (busy) return false;
   if (!sha) { statusText.textContent = "The list is not loaded. Refresh the page."; return false; }
-  password = password || prompt("Password to edit the list") || "";
-  if (!password) return false;
+  if (needsPassword) {
+    password = password || prompt("Password to edit the list") || "";
+    if (!password) return false;
+  }
   busy = true;
   statusText.textContent = "Saving...";
   try {
@@ -128,7 +130,7 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
   const name = newName.value.trim(), nicknames = splitNicks(newNicks.value);
   if (!name || !nicknames.length) { statusText.textContent = "Enter a name and at least one nickname."; return; }
-  if (!await commit([...people, { name, nicknames }])) return;
+  if (!await commit([...people, { name, nicknames }], false)) return;
   form.reset();
   form.hidden = true;
   addToggle.setAttribute("aria-expanded", false);
