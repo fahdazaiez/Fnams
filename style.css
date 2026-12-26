@@ -49,7 +49,3 @@ li input#search, li input { width: 100%; font-size: 1rem; padding: 10px 14px; ma
 li div { display: flex; justify-content: center; gap: 8px; }
 li div button, li > button { display: inline-block; margin: 14px 4px 0; }
 
-/* While adding a friend, show only the form */
-main:has(#addForm:not([hidden])) :is(label, #search, .actions, #results) { display: none; }
-#addForm input { margin-bottom: 12px; }
-#addForm button { display: inline-block; margin: 8px 4px; }

@@ -139,11 +139,3 @@ form.addEventListener("submit", async event => {
 });
 
 load();
-
-addToggle.addEventListener("click", () => { statusText.textContent = ""; });
-$("cancelAdd").addEventListener("click", () => {
-  form.reset();
-  form.hidden = true;
-  addToggle.setAttribute("aria-expanded", false);
-  render();
-});
