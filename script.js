@@ -29,13 +29,21 @@ async function load() {
 }
 
 // Send the new list; the screen changes only if GitHub accepted it
-async function commit(next, needsPassword = true) {
+function askCode() {
+  const dialog = $("codeDialog");
+  $("code").value = "";
+  dialog.returnValue = "";
+  dialog.showModal();
+  return new Promise(done => dialog.addEventListener("close",
+    () => done(dialog.returnValue === "ok" ? $("code").value : ""), { once: true }));
+}
+
+async function commit(next, alwaysAsk = false) {
   if (busy) return false;
   if (!sha) { statusText.textContent = "The list is not loaded. Refresh the page."; return false; }
-  if (needsPassword) {
-    password = password || prompt("Password to edit the list") || "";
-    if (!password) return false;
-  }
+  if (alwaysAsk) password = "";
+  password = password || await askCode();
+  if (!password) return false;
   busy = true;
   statusText.textContent = "Saving...";
   try {
@@ -115,6 +123,7 @@ function setShowAll(value) {
   showAll = value;
   editing = null;
   input.value = "";
+  document.body.classList.toggle("all", showAll);
   toggle.textContent = showAll ? "Hide all names" : "Show all names";
   toggle.setAttribute("aria-pressed", showAll);
 }
@@ -130,7 +139,7 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
   const name = newName.value.trim(), nicknames = splitNicks(newNicks.value);
   if (!name || !nicknames.length) { statusText.textContent = "Enter a name and at least one nickname."; return; }
-  if (!await commit([...people, { name, nicknames }], false)) return;
+  if (!await commit([...people, { name, nicknames }], true)) return;
   form.reset();
   form.hidden = true;
   addToggle.setAttribute("aria-expanded", false);

@@ -24,6 +24,16 @@
     <p id="status" role="status"></p>
     <ul id="results"></ul>
   </main>
+  <dialog id="codeDialog">
+    <form method="dialog">
+      <h2>Enter the code</h2>
+      <input id="code" type="password" inputmode="numeric" autocomplete="off" aria-label="Code">
+      <div class="actions">
+        <button value="ok">Confirm</button>
+        <button value="cancel" class="ghost">Cancel</button>
+      </div>
+    </form>
+  </dialog>
   <script src="script.js"></script>
 </body>
 </html>
