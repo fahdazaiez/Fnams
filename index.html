@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Who’s who</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Who’s who?</h1>
+    <label for="search">Type a name or a nickname</label>
+    <input id="search" type="search" autocomplete="off" placeholder="Search a friend">
+    <div class="actions">
+      <button id="toggle" type="button" aria-pressed="false">Show all names</button>
+      <button id="addToggle" type="button" aria-expanded="false" aria-controls="addForm">Add friend</button>
+    </div>
+    <form id="addForm" hidden>
+      <input id="newName" aria-label="Name" placeholder="Name" required>
+      <input id="newNicks" aria-label="Nicknames" placeholder="Nicknames, separated by commas" required>
+      <button type="submit">Save friend</button>
+    </form>
+    <p id="status" role="status"></p>
+    <ul id="results"></ul>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
