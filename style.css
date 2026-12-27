@@ -44,3 +44,9 @@ li div { display: flex; gap: 8px; }
 li { flex-direction: column; align-items: flex-start; gap: 6px; }
 li span, li strong { flex: none; }
 li input { flex: none; width: 100%; }
+/* Center everything inside each card */
+li { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+li span, li strong { display: block; width: 100%; margin: 0; padding: 0; text-align: center; }
+li span { font-size: 1.15rem; line-height: 1.6; }
+li div { justify-content: center; width: 100%; margin: 6px 0 0; }
+li input { text-align: center; }
