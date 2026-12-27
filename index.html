@@ -1,37 +1,38 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Who’s who</title>
+  <title>Qui est qui</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <nav>
-    <button id="menuButton" type="button" popovertarget="drawer" aria-label="Open menu">☰</button>
-    <a href="./">Who’s who</a>
+    <button id="menuButton" type="button" popovertarget="drawer" aria-label="Ouvrir le menu">☰</button>
+    <a href="./">Qui est qui</a>
     <div class="searchbar">
-      <input id="search" type="search" autocomplete="off" placeholder="Search a friend" aria-label="Search a name or nickname">
+      <input id="search" type="search" autocomplete="off" placeholder="Rechercher" aria-label="Rechercher un nom ou un surnom">
       <button id="toggle" type="button" aria-pressed="false">Tous</button>
+      <button id="aliasToggle" type="button" aria-pressed="false">Alias</button>
     </div>
   </nav>
   <aside id="drawer" popover>
     <h2>Menu</h2>
-    <button id="addToggle" type="button">Add</button>
-    <button id="editToggle" type="button">Edit</button>
+    <button id="addToggle" type="button">Ajouter</button>
+    <button id="editToggle" type="button">Modifier</button>
   </aside>
   <main>
     <header id="intro">
-      <h1>Who’s who?</h1>
-      <p>Search a name or a nickname, or press “Tous”.</p>
+      <h1>Qui est qui ?</h1>
+      <p>Cherchez un nom ou un surnom, ou appuyez sur « Tous ».</p>
     </header>
     <form id="addForm" hidden>
-      <h2>Add a friend</h2>
-      <input id="newName" aria-label="Name" placeholder="Name" required>
-      <input id="newNicks" aria-label="Nicknames" placeholder="Nicknames, separated by commas" required>
-      <button type="submit">Save</button>
-      <button id="cancelAdd" type="button" class="light">Cancel</button>
+      <h2>Ajouter</h2>
+      <input id="newName" aria-label="Nom" placeholder="Nom">
+      <input id="newNicks" aria-label="Surnoms" placeholder="Surnoms, séparés par des virgules">
+      <button type="submit">Enregistrer</button>
+      <button id="cancelAdd" type="button" class="light">Annuler</button>
     </form>
     <p id="status" role="status"></p>
     <ul id="results"></ul>

@@ -50,3 +50,8 @@ li span, li strong { display: block; width: 100%; margin: 0; padding: 0; text-al
 li span { font-size: 1.15rem; line-height: 1.6; }
 li div { justify-content: center; width: 100%; margin: 6px 0 0; }
 li input { text-align: center; }
+
+/* Bold text */
+body, input, button { font-weight: bold; }
+.searchbar button { padding-inline: 16px; }
+li span:empty, li strong:empty { display: none; }

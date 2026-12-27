@@ -1,55 +1,55 @@
 const $ = id => document.getElementById(id);
-const input = $("search"), toggle = $("toggle"), list = $("results"), statusText = $("status");
-const drawer = $("drawer"), addToggle = $("addToggle"), form = $("addForm"), newName = $("newName"), newNicks = $("newNicks");
-let showAll = false;
-let editMode = false;
-let editing = null;
-
-// The list lives in friends.json on GitHub, through /api/friends
-let people = [];
-let sha = null;
-let busy = false;
+const input = $("search"), toggle = $("toggle"), aliasToggle = $("aliasToggle"), list = $("results"), statusText = $("status");
+const drawer = $("drawer"), form = $("addForm"), newName = $("newName"), newNicks = $("newNicks");
+const EMPTY = "Saisissez un nom ou un surnom.";
+let which = "familles", people = [], sha = null, loaded = false;
+let showAll = false, editMode = false, editing = null, busy = false, code = "";
 
 async function request(options) {
-  const res = await fetch("/api/friends", { cache: "no-store", ...options });
+  const url = "/api/friends" + (which === "alias" ? "?list=alias" : "");
+  const res = await fetch(url, { cache: "no-store", ...options });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw Object.assign(new Error(data.error || "Server error. Open the site through Vercel."), { status: res.status });
-  }
+  if (!res.ok) throw Object.assign(new Error(data.error || "Erreur du serveur."), { status: res.status });
   return data;
 }
 
-async function load() {
-  statusText.textContent = "Loading...";
+async function load(name) {
+  which = name;
+  loaded = false;
+  people = [];
+  list.replaceChildren();
+  statusText.textContent = "Chargement...";
   try {
-    ({ friends: people, sha } = await request());
+    const data = await request();
+    if (which !== name) return;
+    people = data.friends;
+    sha = data.sha;
+    loaded = true;
     render();
   } catch (e) { statusText.textContent = e.message; }
 }
 
-// Send the new list; the screen changes only if GitHub accepted it
 // The code is asked once, then remembered until the page is refreshed
-let code = "";
 async function unlock() {
   if (code) return true;
-  const typed = prompt("Enter the code");
+  const typed = prompt("Entrez le code");
   if (!typed) return false;
   try {
     await request({ method: "POST", headers: { "x-password": encodeURIComponent(typed) } });
     code = typed;
     return true;
   } catch (e) {
-    if (e.status === 401) code = "";
-    alert(e.status === 401 ? "Wrong code." : e.message);
+    alert(e.message);
     return false;
   }
 }
+
 async function commit(next) {
   if (busy) return false;
-  if (!sha) { statusText.textContent = "The list is not loaded. Refresh the page."; return false; }
+  if (!loaded) { statusText.textContent = "La liste n’est pas chargée. Actualisez la page."; return false; }
   if (!await unlock()) return false;
   busy = true;
-  statusText.textContent = "Saving...";
+  statusText.textContent = "Enregistrement...";
   try {
     ({ friends: people, sha } = await request({ method: "PUT",
       headers: { "Content-Type": "application/json", "x-password": encodeURIComponent(code) },
@@ -58,16 +58,17 @@ async function commit(next) {
     render();
     return true;
   } catch (e) {
+    if (e.status === 401) code = "";
     statusText.textContent = e.message;
-    alert(e.status === 401 ? "Wrong code. Nothing was saved." : e.message);
+    alert(e.message);
     return false;
   } finally { busy = false; }
 }
 
 // Ignore capitals, accents and extra spaces
-const clean = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-  .toLowerCase().replace(/\s+/g, " ").trim();
-const splitNicks = text => text.split(",").map(n => n.trim()).filter(Boolean);
+const clean = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const splitNicks = text => text.split(/[,،]/).map(n => n.trim()).filter(Boolean);
+const label = f => f.name || f.nicknames.join(" / ");
 
 function make(tag, text, type) {
   const el = document.createElement(tag);
@@ -81,31 +82,30 @@ function button(text, action) {
   return b;
 }
 
-function card(friend) {
+function card(person) {
   const li = make("li");
-  if (friend === editing) {
+  if (person === editing) {
     const name = make("input"), nicks = make("input");
-    name.value = friend.name;
-    nicks.value = friend.nicknames.join(", ");
-    name.setAttribute("aria-label", "Name");
-    nicks.setAttribute("aria-label", "Nicknames");
+    name.value = person.name;
+    nicks.value = person.nicknames.join(", ");
+    name.placeholder = "Nom";
+    nicks.placeholder = "Surnoms";
     li.append(name, nicks,
-      button("Save", () => {
+      button("Enregistrer", () => {
         const n = name.value.trim(), k = splitNicks(nicks.value);
-        if (!n || !k.length) { statusText.textContent = "Enter a name and at least one nickname."; return; }
-        commit(people.map(f => f === friend ? { name: n, nicknames: k } : f));
+        if (!n && !k.length) { statusText.textContent = EMPTY; return; }
+        commit(people.map(p => p === person ? { name: n, nicknames: k } : p));
       }),
-      button("Cancel", () => { editing = null; render(); }));
+      button("Annuler", () => { editing = null; render(); }));
     return li;
   }
-  li.append(make("span", friend.name), make("strong", friend.nicknames.join(" / ")));
+  li.append(make("span", person.name), make("strong", person.nicknames.join(" / ")));
   if (editMode) {
     const row = make("div");
     row.append(
-      button("Edit", () => { editing = friend; render(); }),
-      button("Delete", () => {
-        if (!confirm("Delete " + friend.name + "?")) return;
-        commit(people.filter(f => f !== friend));
+      button("Modifier", () => { editing = person; render(); }),
+      button("Supprimer", () => {
+        if (confirm("Supprimer « " + label(person) + " » ?")) commit(people.filter(p => p !== person));
       }));
     li.append(row);
   }
@@ -113,33 +113,44 @@ function card(friend) {
 }
 
 function render() {
+  if (!loaded) return;
   const query = clean(input.value);
   let matches = [];
-  if (query) matches = people.filter(f => [f.name, ...f.nicknames].some(v => clean(v).includes(query)));
+  if (query) matches = people.filter(p => [p.name, ...p.nicknames].some(v => clean(v).includes(query)));
   else if (showAll) matches = [...people];
-  matches.sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  matches.sort((a, b) => label(a).localeCompare(label(b), "ar", { numeric: true }));
   list.replaceChildren(...matches.map(card));
   $("intro").hidden = showAll || !!query || !form.hidden;
-  statusText.textContent = matches.length
-    ? matches.length + (matches.length === 1 ? " friend" : " friends")
-    : query ? "No friend found. Try another spelling." : showAll ? "Your list is empty." : "";
+  const word = which === "alias" ? "alias" : matches.length === 1 ? "famille" : "familles";
+  statusText.textContent = matches.length ? matches.length + " " + word
+    : query ? "Aucun résultat." : showAll ? "La liste est vide." : "";
 }
 
-function setShowAll(value, edit = false) {
-  showAll = value;
+function setView(all, edit = false) {
+  showAll = all;
   editMode = edit;
   editing = null;
   input.value = "";
   form.hidden = true;
-  toggle.setAttribute("aria-pressed", showAll);
+  toggle.setAttribute("aria-pressed", all && which === "familles");
+  aliasToggle.setAttribute("aria-pressed", all && which === "alias");
+}
+
+async function openList(name) {
+  const hide = showAll && !editMode && which === name;
+  const change = which !== name || !loaded;
+  which = name;
+  setView(!hide);
+  if (change) await load(name); else render();
 }
 
 input.addEventListener("input", () => { editing = null; form.hidden = true; render(); });
-toggle.addEventListener("click", () => { setShowAll(!showAll || editMode); render(); });
-addToggle.addEventListener("click", async () => {
+toggle.addEventListener("click", () => openList("familles"));
+aliasToggle.addEventListener("click", () => openList("alias"));
+$("addToggle").addEventListener("click", async () => {
   drawer.hidePopover();
   if (!await unlock()) return;
-  setShowAll(false);
+  setView(false);
   form.hidden = false;
   render();
   newName.focus();
@@ -147,18 +158,18 @@ addToggle.addEventListener("click", async () => {
 $("editToggle").addEventListener("click", async () => {
   drawer.hidePopover();
   if (!await unlock()) return;
-  setShowAll(true, true);
+  setView(true, true);
   render();
 });
 $("cancelAdd").addEventListener("click", () => { form.reset(); form.hidden = true; render(); });
 form.addEventListener("submit", async event => {
   event.preventDefault();
   const name = newName.value.trim(), nicknames = splitNicks(newNicks.value);
-  if (!name || !nicknames.length) { statusText.textContent = "Enter a name and at least one nickname."; return; }
+  if (!name && !nicknames.length) { statusText.textContent = EMPTY; return; }
   if (!await commit([...people, { name, nicknames }])) return;
   form.reset();
-  setShowAll(true);
+  setView(true);
   render();
 });
 
-load();
+load("familles");
