@@ -117,7 +117,7 @@ function render() {
   let matches = [];
   if (query) matches = people.filter(f => [f.name, ...f.nicknames].some(v => clean(v).includes(query)));
   else if (showAll) matches = [...people];
-  matches.sort((a, b) => a.name.localeCompare(b.name));
+  matches.sort((a, b) => a.name.localeCompare(b.name, "ar"));
   list.replaceChildren(...matches.map(card));
   $("intro").hidden = showAll || !!query || !form.hidden;
   statusText.textContent = matches.length
