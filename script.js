@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const input = $("search"), toggle = $("toggle"), aliasToggle = $("aliasToggle"), list = $("results"), statusText = $("status");
 const drawer = $("drawer"), form = $("addForm"), newName = $("newName"), newNicks = $("newNicks");
-const EMPTY = "Saisissez un nom ou un surnom.";
+const EMPTY = "Enter a name or a nickname.";
 let which = "familles", people = [], sha = null, loaded = false;
 let showAll = false, editMode = false, editing = null, busy = false, code = "";
 
@@ -9,7 +9,7 @@ async function request(options) {
   const url = "/api/friends" + (which === "alias" ? "?list=alias" : "");
   const res = await fetch(url, { cache: "no-store", ...options });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.error || "Erreur du serveur."), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(data.error || "Server error."), { status: res.status });
   return data;
 }
 
@@ -18,7 +18,7 @@ async function load(name) {
   loaded = false;
   people = [];
   list.replaceChildren();
-  statusText.textContent = "Chargement...";
+  statusText.textContent = "Loading...";
   try {
     const data = await request();
     if (which !== name) return;
@@ -32,7 +32,7 @@ async function load(name) {
 // The code is asked once, then remembered until the page is refreshed
 async function unlock() {
   if (code) return true;
-  const typed = prompt("Entrez le code");
+  const typed = prompt("Enter the code");
   if (!typed) return false;
   try {
     await request({ method: "POST", headers: { "x-password": encodeURIComponent(typed) } });
@@ -46,10 +46,10 @@ async function unlock() {
 
 async function commit(next) {
   if (busy) return false;
-  if (!loaded) { statusText.textContent = "La liste n’est pas chargée. Actualisez la page."; return false; }
+  if (!loaded) { statusText.textContent = "The list is not loaded. Refresh the page."; return false; }
   if (!await unlock()) return false;
   busy = true;
-  statusText.textContent = "Enregistrement...";
+  statusText.textContent = "Saving...";
   try {
     ({ friends: people, sha } = await request({ method: "PUT",
       headers: { "Content-Type": "application/json", "x-password": encodeURIComponent(code) },
@@ -88,24 +88,24 @@ function card(person) {
     const name = make("input"), nicks = make("input");
     name.value = person.name;
     nicks.value = person.nicknames.join(", ");
-    name.placeholder = "Nom";
-    nicks.placeholder = "Surnoms";
+    name.placeholder = "Name";
+    nicks.placeholder = "Nicknames";
     li.append(name, nicks,
-      button("Enregistrer", () => {
+      button("Save", () => {
         const n = name.value.trim(), k = splitNicks(nicks.value);
         if (!n && !k.length) { statusText.textContent = EMPTY; return; }
         commit(people.map(p => p === person ? { name: n, nicknames: k } : p));
       }),
-      button("Annuler", () => { editing = null; render(); }));
+      button("Cancel", () => { editing = null; render(); }));
     return li;
   }
   li.append(make("span", person.name), make("strong", person.nicknames.join(" / ")));
   if (editMode) {
     const row = make("div");
     row.append(
-      button("Modifier", () => { editing = person; render(); }),
-      button("Supprimer", () => {
-        if (confirm("Supprimer « " + label(person) + " » ?")) commit(people.filter(p => p !== person));
+      button("Edit", () => { editing = person; render(); }),
+      button("Delete", () => {
+        if (confirm("Delete " + label(person) + "?")) commit(people.filter(p => p !== person));
       }));
     li.append(row);
   }
@@ -121,9 +121,9 @@ function render() {
   matches.sort((a, b) => label(a).localeCompare(label(b), "ar", { numeric: true }));
   list.replaceChildren(...matches.map(card));
   $("intro").hidden = showAll || !!query || !form.hidden;
-  const word = which === "alias" ? "alias" : matches.length === 1 ? "famille" : "familles";
+  const word = which === "alias" ? "alias" : matches.length === 1 ? "family" : "families";
   statusText.textContent = matches.length ? matches.length + " " + word
-    : query ? "Aucun résultat." : showAll ? "La liste est vide." : "";
+    : query ? "No result." : showAll ? "The list is empty." : "";
 }
 
 function setView(all, edit = false) {

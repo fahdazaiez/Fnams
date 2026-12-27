@@ -55,3 +55,7 @@ li input { text-align: center; }
 body, input, button { font-weight: bold; }
 .searchbar button { padding-inline: 16px; }
 li span:empty, li strong:empty { display: none; }
+
+/* Card text 1px bigger */
+li span { font-size: calc(1.15rem + 1px); }
+li strong { font-size: calc(1.2rem + 1px); }
