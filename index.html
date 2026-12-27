@@ -8,21 +8,30 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <nav>
+    <button id="menuButton" type="button" popovertarget="drawer" aria-label="Open menu">☰</button>
+    <a href="./">Who’s who</a>
+    <div class="searchbar">
+      <input id="search" type="search" autocomplete="off" placeholder="Search a friend" aria-label="Search a name or nickname">
+      <button id="toggle" type="button" aria-pressed="false">Tous</button>
+    </div>
+  </nav>
+  <aside id="drawer" popover>
+    <h2>Menu</h2>
+    <button id="addToggle" type="button">Add</button>
+    <button id="editToggle" type="button">Edit</button>
+  </aside>
   <main>
-    <h1>Who’s who?</h1>
-    <label for="search">Type a name or a nickname</label>
-    <input id="search" type="search" autocomplete="off" placeholder="Search a friend">
-    <details id="menu">
-      <summary>Menu</summary>
-      <div class="actions">
-        <button id="toggle" type="button" aria-pressed="false">Show all names</button>
-        <button id="addToggle" type="button" aria-expanded="false" aria-controls="addForm">Add friend</button>
-      </div>
-    </details>
+    <header id="intro">
+      <h1>Who’s who?</h1>
+      <p>Search a name or a nickname, or press “Tous”.</p>
+    </header>
     <form id="addForm" hidden>
+      <h2>Add a friend</h2>
       <input id="newName" aria-label="Name" placeholder="Name" required>
       <input id="newNicks" aria-label="Nicknames" placeholder="Nicknames, separated by commas" required>
-      <button type="submit">Save friend</button>
+      <button type="submit">Save</button>
+      <button id="cancelAdd" type="button" class="light">Cancel</button>
     </form>
     <p id="status" role="status"></p>
     <ul id="results"></ul>

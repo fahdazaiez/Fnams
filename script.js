@@ -1,7 +1,8 @@
 const $ = id => document.getElementById(id);
 const input = $("search"), toggle = $("toggle"), list = $("results"), statusText = $("status");
-const addToggle = $("addToggle"), form = $("addForm"), newName = $("newName"), newNicks = $("newNicks");
+const drawer = $("drawer"), addToggle = $("addToggle"), form = $("addForm"), newName = $("newName"), newNicks = $("newNicks");
 let showAll = false;
+let editMode = false;
 let editing = null;
 
 // The list lives in friends.json on GitHub, through /api/friends
@@ -98,7 +99,7 @@ function card(friend) {
     return li;
   }
   li.append(make("span", friend.name), make("strong", friend.nicknames.join(" / ")));
-  if (showAll && !input.value) {
+  if (editMode) {
     const row = make("div");
     row.append(
       button("Edit", () => { editing = friend; render(); }),
@@ -118,42 +119,46 @@ function render() {
   else if (showAll) matches = [...people];
   matches.sort((a, b) => a.name.localeCompare(b.name));
   list.replaceChildren(...matches.map(card));
+  $("intro").hidden = showAll || !!query || !form.hidden;
   statusText.textContent = matches.length
     ? matches.length + (matches.length === 1 ? " friend" : " friends")
     : query ? "No friend found. Try another spelling." : showAll ? "Your list is empty." : "";
 }
 
-function setShowAll(value) {
+function setShowAll(value, edit = false) {
   showAll = value;
+  editMode = edit;
   editing = null;
   input.value = "";
-  document.body.classList.toggle("all", showAll);
-  toggle.textContent = showAll ? "Hide all names" : "Show all names";
+  form.hidden = true;
   toggle.setAttribute("aria-pressed", showAll);
 }
 
-input.addEventListener("input", () => { editing = null; render(); });
-toggle.addEventListener("click", () => { $("menu").open = false; setShowAll(!showAll); render(); });
+input.addEventListener("input", () => { editing = null; form.hidden = true; render(); });
+toggle.addEventListener("click", () => { setShowAll(!showAll || editMode); render(); });
 addToggle.addEventListener("click", async () => {
-  $("menu").open = false;
-  if (form.hidden && !await unlock()) return;
-  form.hidden = !form.hidden;
-  addToggle.setAttribute("aria-expanded", !form.hidden);
-  if (!form.hidden) newName.focus();
+  drawer.hidePopover();
+  if (!await unlock()) return;
+  setShowAll(false);
+  form.hidden = false;
+  render();
+  newName.focus();
 });
+$("editToggle").addEventListener("click", async () => {
+  drawer.hidePopover();
+  if (!await unlock()) return;
+  setShowAll(true, true);
+  render();
+});
+$("cancelAdd").addEventListener("click", () => { form.reset(); form.hidden = true; render(); });
 form.addEventListener("submit", async event => {
   event.preventDefault();
   const name = newName.value.trim(), nicknames = splitNicks(newNicks.value);
   if (!name || !nicknames.length) { statusText.textContent = "Enter a name and at least one nickname."; return; }
   if (!await commit([...people, { name, nicknames }])) return;
   form.reset();
-  form.hidden = true;
-  addToggle.setAttribute("aria-expanded", false);
   setShowAll(true);
   render();
 });
 
 load();
-
-// Close the menu when clicking outside it
-document.addEventListener("click", e => { if (!$("menu").contains(e.target)) $("menu").open = false; });
