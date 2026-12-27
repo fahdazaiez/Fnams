@@ -15,7 +15,7 @@ async function request(options) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401) password = "";
-    throw new Error(data.error || "Server error. Open the site through Vercel.");
+    throw Object.assign(new Error(data.error || "Server error. Open the site through Vercel."), { status: res.status });
   }
   return data;
 }
@@ -29,9 +29,10 @@ async function load() {
 }
 
 // Send the new list; the screen changes only if GitHub accepted it
-function askCode() {
+function askCode(error = "") {
   const dialog = $("codeDialog");
   $("code").value = "";
+  $("codeError").textContent = error;
   dialog.returnValue = "";
   dialog.showModal();
   return new Promise(done => dialog.addEventListener("close",
@@ -45,6 +46,7 @@ async function commit(next, alwaysAsk = false) {
   password = password || await askCode();
   if (!password) return false;
   busy = true;
+  let retry = false;
   statusText.textContent = "Saving...";
   try {
     ({ friends: people, sha } = await request({ method: "PUT",
@@ -55,8 +57,13 @@ async function commit(next, alwaysAsk = false) {
     return true;
   } catch (e) {
     statusText.textContent = e.message;
-    return false;
+    if (e.status !== 401) return false;
+    retry = true;
   } finally { busy = false; }
+  if (retry) {
+    password = await askCode("Wrong code, try again.");
+    return password ? commit(next) : false;
+  }
 }
 
 // Ignore capitals, accents and extra spaces
@@ -93,7 +100,7 @@ function card(friend) {
       button("Cancel", () => { editing = null; render(); }));
     return li;
   }
-  li.append(make("strong", friend.nicknames.join(" / ")), make("span", friend.name));
+  li.append(make("span", friend.name), make("strong", friend.nicknames.join(" / ")));
   if (showAll && !input.value) {
     const row = make("div");
     row.append(
