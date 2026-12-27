@@ -12,10 +12,13 @@
     <h1>Who’s who?</h1>
     <label for="search">Type a name or a nickname</label>
     <input id="search" type="search" autocomplete="off" placeholder="Search a friend">
-    <div class="actions">
-      <button id="toggle" type="button" aria-pressed="false">Show all names</button>
-      <button id="addToggle" type="button" aria-expanded="false" aria-controls="addForm">Add friend</button>
-    </div>
+    <details id="menu">
+      <summary>Menu</summary>
+      <div class="actions">
+        <button id="toggle" type="button" aria-pressed="false">Show all names</button>
+        <button id="addToggle" type="button" aria-expanded="false" aria-controls="addForm">Add friend</button>
+      </div>
+    </details>
     <form id="addForm" hidden>
       <input id="newName" aria-label="Name" placeholder="Name" required>
       <input id="newNicks" aria-label="Nicknames" placeholder="Nicknames, separated by commas" required>

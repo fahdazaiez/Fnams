@@ -19,6 +19,14 @@ module.exports = async (req, res) => {
     return res.status(200).json({ friends, sha: file.sha });
   }
 
+  // Checks the code before the add form opens
+  if (req.method === "POST") {
+    const code = decodeURIComponent(req.headers["x-password"] || "");
+    if (!crypto.timingSafeEqual(hash(code), hash(ADMIN_PASSWORD)))
+      return res.status(401).json({ error: "Wrong password." });
+    return res.status(200).json({ ok: true });
+  }
+
   if (req.method === "PUT") {
     const password = decodeURIComponent(req.headers["x-password"] || "");
     if (!crypto.timingSafeEqual(hash(password), hash(ADMIN_PASSWORD)))

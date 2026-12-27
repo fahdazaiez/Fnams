@@ -27,17 +27,31 @@ async function load() {
 }
 
 // Send the new list; the screen changes only if GitHub accepted it
-// The code is asked for every add, edit and delete. The server checks it.
+// The code is asked once, then remembered until the page is refreshed
+let code = "";
+async function unlock() {
+  if (code) return true;
+  const typed = prompt("Enter the code");
+  if (!typed) return false;
+  try {
+    await request({ method: "POST", headers: { "x-password": encodeURIComponent(typed) } });
+    code = typed;
+    return true;
+  } catch (e) {
+    if (e.status === 401) code = "";
+    alert(e.status === 401 ? "Wrong code." : e.message);
+    return false;
+  }
+}
 async function commit(next) {
   if (busy) return false;
   if (!sha) { statusText.textContent = "The list is not loaded. Refresh the page."; return false; }
-  const password = prompt("Enter the code");
-  if (!password) return false;
+  if (!await unlock()) return false;
   busy = true;
   statusText.textContent = "Saving...";
   try {
     ({ friends: people, sha } = await request({ method: "PUT",
-      headers: { "Content-Type": "application/json", "x-password": encodeURIComponent(password) },
+      headers: { "Content-Type": "application/json", "x-password": encodeURIComponent(code) },
       body: JSON.stringify({ friends: next, sha }) }));
     editing = null;
     render();
@@ -119,8 +133,10 @@ function setShowAll(value) {
 }
 
 input.addEventListener("input", () => { editing = null; render(); });
-toggle.addEventListener("click", () => { setShowAll(!showAll); render(); });
-addToggle.addEventListener("click", () => {
+toggle.addEventListener("click", () => { $("menu").open = false; setShowAll(!showAll); render(); });
+addToggle.addEventListener("click", async () => {
+  $("menu").open = false;
+  if (form.hidden && !await unlock()) return;
   form.hidden = !form.hidden;
   addToggle.setAttribute("aria-expanded", !form.hidden);
   if (!form.hidden) newName.focus();
@@ -138,3 +154,6 @@ form.addEventListener("submit", async event => {
 });
 
 load();
+
+// Close the menu when clicking outside it
+document.addEventListener("click", e => { if (!$("menu").contains(e.target)) $("menu").open = false; });

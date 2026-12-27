@@ -33,3 +33,12 @@ body.all li span, body.all li strong { flex: 1 1 100px; min-width: 0; margin: 0;
 body.all li strong { font-size: 1.2rem; }
 body.all li div { margin: 0; }
 body.all li input { flex: 1 1 160px; margin: 0; }
+
+/* Dropdown menu */
+#menu { position: relative; display: inline-block; margin: 20px 0; }
+summary { list-style: none; cursor: pointer; padding: 12px 28px; border-radius: 10px; background: var(--purple); color: #fff; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: " \25BE"; }
+#menu .actions { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 5; width: 210px; margin: 0; padding: 10px; flex-direction: column; gap: 8px; background: #3b2d5e; border: 1px solid #55437f; border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+#menu:not([open]) .actions { display: none; }
+main { min-height: 340px; }
