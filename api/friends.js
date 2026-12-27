@@ -21,26 +21,13 @@ module.exports = async (req, res) => {
 
   if (req.method === "PUT") {
     const password = decodeURIComponent(req.headers["x-password"] || "");
-    const admin = crypto.timingSafeEqual(hash(password), hash(ADMIN_PASSWORD));
+    if (!crypto.timingSafeEqual(hash(password), hash(ADMIN_PASSWORD)))
+      return res.status(401).json({ error: "Wrong password." });
 
     const { friends, sha } = req.body || {};
     const valid = Array.isArray(friends) && friends.every(f => f && typeof f.name === "string" &&
       Array.isArray(f.nicknames) && f.nicknames.every(n => typeof n === "string"));
     if (!valid || !sha) return res.status(400).json({ error: "Invalid data." });
-
-    // Without the password, only one new friend can be added
-    if (!admin) {
-      const g = await fetch(`${url}?ref=${GITHUB_BRANCH}`, { headers, cache: "no-store" });
-      if (!g.ok) return res.status(502).json({ error: "GitHub read failed (" + g.status + ")." });
-      const file = await g.json();
-      if (file.sha !== sha) return res.status(409).json({ error: "The list changed elsewhere. Reload and try again." });
-      const old = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
-      const added = friends[friends.length - 1];
-      const onlyAdds = friends.length === old.length + 1 &&
-        JSON.stringify(friends.slice(0, -1)) === JSON.stringify(old);
-      if (!onlyAdds) return res.status(401).json({ error: "Wrong password." });
-      if (JSON.stringify(added).length > 300) return res.status(400).json({ error: "Name or nicknames too long." });
-    }
 
     const content = Buffer.from(JSON.stringify(friends, null, 2) + "\n").toString("base64");
     const r = await fetch(url, { method: "PUT", headers,
