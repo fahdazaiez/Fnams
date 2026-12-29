@@ -2,19 +2,25 @@ const $ = id => document.getElementById(id);
 const input = $("search"), toggle = $("toggle"), list = $("results"), statusText = $("status");
 const drawer = $("drawer"), popup = $("popup");
 let people = [], sha = null, loaded = false;
-let showAll = false, editMode = false, busy = false, code = "";
+let which = "names", showAll = false, editMode = false, busy = false, code = "";
 
 async function request(options) {
-  const res = await fetch("/api/friends", { cache: "no-store", ...options });
+  const res = await fetch("/api/friends" + (which === "alias" ? "?list=alias" : ""), { cache: "no-store", ...options });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error || "Server error."), { status: res.status });
   return data;
 }
 
 async function load() {
+  const wanted = which;
+  loaded = false;
+  people = [];
+  list.replaceChildren();
   statusText.textContent = "Loading...";
   try {
-    ({ friends: people, sha } = await request());
+    const data = await request();
+    if (wanted !== which) return;
+    ({ friends: people, sha } = data);
     loaded = true;
     render();
   } catch (e) { statusText.textContent = e.message; }
@@ -57,7 +63,7 @@ async function commit(next) {
 
 // Ignore capitals, accents and extra spaces
 const clean = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-const label = p => p.name || p.nicknames.join(" / ");
+const label = p => which === "alias" ? p.nicknames[0] || p.name : p.name || p.nicknames.join(" / ");
 
 function make(tag, text, className) {
   const el = document.createElement(tag);
@@ -83,6 +89,29 @@ function details(person) {
   open(make("h2", label(person)),
     person.nicknames.length ? aliases : make("p", "No alias yet."),
     button("Close", () => popup.close()));
+}
+
+// Alias section: one field only
+function aliasEditor(item) {
+  const field = make("input", "", "name");
+  field.placeholder = "Alias";
+  field.setAttribute("aria-label", "Alias");
+  field.value = item ? label(item) : "";
+  const error = make("p", "", "error");
+  const actions = make("div", "", "actions");
+  actions.append(button("Save", async () => {
+    const value = field.value.trim();
+    if (!value) { error.textContent = "Enter an alias."; return; }
+    const entry = { name: "", nicknames: [value] };
+    const next = item ? people.map(p => p === item ? entry : p) : [...people, entry];
+    if (await commit(next)) popup.close();
+  }), button("Cancel", () => popup.close(), "light"));
+  open(make("h2", item ? "Edit alias" : "Add alias"), field, error, actions);
+}
+const edit = item => which === "alias" ? aliasEditor(item) : editor(item);
+
+async function remove(item) {
+  if (confirm("Delete " + label(item) + "?")) await commit(people.filter(p => p !== item));
 }
 
 // Same popup for adding (no person) and editing
@@ -116,9 +145,6 @@ function editor(person) {
   };
   const actions = make("div", "", "actions");
   actions.append(button("Save", save));
-  if (person) actions.append(button("Delete", async () => {
-    if (confirm("Delete " + label(person) + "?") && await commit(people.filter(p => p !== person))) popup.close();
-  }, "danger"));
   actions.append(button("Cancel", () => popup.close(), "light"));
   open(make("h2", person ? "Edit" : "Add"), name, rows,
     button("+ Add alias", () => addRow("").focus(), "light"), error, actions);
@@ -133,12 +159,24 @@ function render() {
   matches.sort((a, b) => label(a).localeCompare(label(b), "ar", { numeric: true }));
   list.replaceChildren(...matches.map(person => {
     const li = make("li");
-    li.append(button(label(person), () => editMode ? editor(person) : details(person), "card"));
+    const card = button("", () => editMode ? edit(person) : which === "names" && details(person), "card");
+    if (which === "names") {
+      const count = make("span", String(person.nicknames.length), "count");
+      count.title = "Number of aliases";
+      card.append(count);
+    }
+    card.append(make("span", label(person)));
+    li.append(card);
+    if (editMode) {
+      const x = button("×", () => remove(person), "remove danger");
+      x.setAttribute("aria-label", "Delete " + label(person));
+      li.append(x);
+    }
     return li;
   }));
   $("intro").hidden = showAll || !!query;
   statusText.textContent = matches.length
-    ? matches.length + (matches.length === 1 ? " family" : " families")
+    ? matches.length + " " + (which === "alias" ? (matches.length === 1 ? "alias" : "aliases") : (matches.length === 1 ? "family" : "families"))
     : query ? "No result." : showAll ? "The list is empty." : "";
 }
 
@@ -146,15 +184,24 @@ function setView(all, edit = false) {
   showAll = all;
   editMode = edit;
   input.value = "";
-  toggle.setAttribute("aria-pressed", all && !edit);
+  toggle.setAttribute("aria-pressed", all && !edit && which === "names");
+  $("aliasToggle").setAttribute("aria-pressed", all && !edit && which === "alias");
   render();
 }
 
 input.addEventListener("input", render);
-toggle.addEventListener("click", () => setView(!showAll || editMode));
+async function openList(name) {
+  const hide = showAll && !editMode && which === name;
+  const change = which !== name || !loaded;
+  which = name;
+  setView(!hide);
+  if (change) { loaded = false; await load(); }
+}
+toggle.addEventListener("click", () => openList("names"));
+$("aliasToggle").addEventListener("click", () => openList("alias"));
 $("addToggle").addEventListener("click", async () => {
   drawer.hidePopover();
-  if (await unlock()) editor();
+  if (await unlock()) edit();
 });
 $("editToggle").addEventListener("click", async () => {
   drawer.hidePopover();

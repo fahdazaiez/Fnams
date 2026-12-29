@@ -8,11 +8,14 @@ module.exports = async (req, res) => {
   if (!GITHUB_TOKEN || !GITHUB_REPO || !ADMIN_PASSWORD)
     return res.status(500).json({ error: "Missing environment variables in Vercel." });
 
-  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/friends.json`;
+  const isAlias = !!(req.query && req.query.list === "alias");
+  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${isAlias ? "alias.json" : "friends.json"}`;
   const headers = { Authorization: `Bearer ${GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "friends-site" };
 
   if (req.method === "GET") {
     const r = await fetch(`${url}?ref=${GITHUB_BRANCH}`, { headers, cache: "no-store" });
+    // alias.json is created at the first save
+    if (isAlias && r.status === 404) return res.status(200).json({ friends: [], sha: null });
     if (!r.ok) return res.status(502).json({ error: "GitHub read failed (" + r.status + ")." });
     const file = await r.json();
     const friends = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
@@ -35,11 +38,11 @@ module.exports = async (req, res) => {
     const { friends, sha } = req.body || {};
     const valid = Array.isArray(friends) && friends.every(f => f && typeof f.name === "string" &&
       Array.isArray(f.nicknames) && f.nicknames.every(n => typeof n === "string"));
-    if (!valid || !sha) return res.status(400).json({ error: "Invalid data." });
+    if (!valid || (!sha && !isAlias)) return res.status(400).json({ error: "Invalid data." });
 
     const content = Buffer.from(JSON.stringify(friends, null, 2) + "\n").toString("base64");
     const r = await fetch(url, { method: "PUT", headers,
-      body: JSON.stringify({ message: "Update friends list", content, sha, branch: GITHUB_BRANCH }) });
+      body: JSON.stringify({ message: "Update friends list", content, sha: sha || undefined, branch: GITHUB_BRANCH }) });
     if (r.status === 409) return res.status(409).json({ error: "The list changed. Refresh the page and try again." });
     if (!r.ok) return res.status(502).json({ error: "GitHub save failed (" + r.status + ")." });
     const data = await r.json();
