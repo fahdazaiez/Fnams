@@ -2,10 +2,11 @@ const $ = id => document.getElementById(id);
 const input = $("search"), toggle = $("toggle"), list = $("results"), statusText = $("status");
 const drawer = $("drawer"), popup = $("popup");
 let people = [], sha = null, loaded = false;
+let owners = [], ownersSha = null;
 let which = "names", showAll = false, editMode = false, busy = false, code = "";
 
-async function request(options) {
-  const res = await fetch("/api/friends" + (which === "alias" ? "?list=alias" : ""), { cache: "no-store", ...options });
+async function request(options, target = which) {
+  const res = await fetch("/api/friends" + (target === "alias" ? "?list=alias" : ""), { cache: "no-store", ...options });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error || "Server error."), { status: res.status });
   return data;
@@ -19,8 +20,11 @@ async function load() {
   statusText.textContent = "Loading...";
   try {
     const data = await request();
+    // The alias section also shows the aliases saved under names
+    const named = wanted === "alias" ? await request(undefined, "names") : null;
     if (wanted !== which) return;
     ({ friends: people, sha } = data);
+    if (named) ({ friends: owners, sha: ownersSha } = named);
     loaded = true;
     render();
   } catch (e) { statusText.textContent = e.message; }
@@ -41,16 +45,19 @@ async function unlock() {
   }
 }
 
-async function commit(next) {
+async function commit(next, target = which) {
   if (busy) return false;
   if (!loaded) { statusText.textContent = "The list is not loaded. Refresh the page."; return false; }
   if (!await unlock()) return false;
   busy = true;
   statusText.textContent = "Saving...";
   try {
-    ({ friends: people, sha } = await request({ method: "PUT",
+    const here = target === which;
+    const data = await request({ method: "PUT",
       headers: { "Content-Type": "application/json", "x-password": encodeURIComponent(code) },
-      body: JSON.stringify({ friends: next, sha }) }));
+      body: JSON.stringify({ friends: next, sha: here ? sha : ownersSha }) }, target);
+    if (here) ({ friends: people, sha } = data);
+    else ({ friends: owners, sha: ownersSha } = data);
     render();
     return true;
   } catch (e) {
@@ -63,7 +70,7 @@ async function commit(next) {
 
 // Ignore capitals, accents and extra spaces
 const clean = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-const label = p => which === "alias" ? p.nicknames[0] || p.name : p.name || p.nicknames.join(" / ");
+const label = p => p.owner ? p.alias : which === "alias" ? p.nicknames[0] || p.name : p.name || p.nicknames.join(" / ");
 
 function make(tag, text, className) {
   const el = document.createElement(tag);
@@ -91,6 +98,18 @@ function details(person) {
     button("Close", () => popup.close()));
 }
 
+// One box per alias of each name, then the aliases added on their own
+function aliasItems() {
+  const linked = owners.flatMap(owner => owner.nicknames.map((alias, i) => ({ alias, owner, i })));
+  const taken = new Set(linked.map(item => clean(item.alias)));
+  return [...linked, ...people.filter(p => !taken.has(clean(label(p))))];
+}
+// Change one alias inside its name (no value means delete)
+function changeLinked({ owner, i }, value) {
+  const nicknames = owner.nicknames.flatMap((n, j) => j !== i ? [n] : value ? [value] : []);
+  return commit(owners.map(o => o === owner ? { name: o.name, nicknames } : o), "names");
+}
+
 // Alias section: one field only
 function aliasEditor(item) {
   const field = make("input", "", "name");
@@ -102,6 +121,7 @@ function aliasEditor(item) {
   actions.append(button("Save", async () => {
     const value = field.value.trim();
     if (!value) { error.textContent = "Enter an alias."; return; }
+    if (item && item.owner) { if (await changeLinked(item, value)) popup.close(); return; }
     const entry = { name: "", nicknames: [value] };
     const next = item ? people.map(p => p === item ? entry : p) : [...people, entry];
     if (await commit(next)) popup.close();
@@ -111,7 +131,10 @@ function aliasEditor(item) {
 const edit = item => which === "alias" ? aliasEditor(item) : editor(item);
 
 async function remove(item) {
-  if (confirm("Delete " + label(item) + "?")) await commit(people.filter(p => p !== item));
+  const from = item.owner && item.owner.name ? " from " + item.owner.name : "";
+  if (!confirm("Delete " + label(item) + from + "?")) return;
+  if (item.owner) await changeLinked(item);
+  else await commit(people.filter(p => p !== item));
 }
 
 // Same popup for adding (no person) and editing
@@ -154,8 +177,10 @@ function render() {
   if (!loaded) return;
   const query = clean(input.value);
   let matches = [];
-  if (query) matches = people.filter(p => [p.name, ...p.nicknames].some(v => clean(v).includes(query)));
-  else if (showAll) matches = [...people];
+  const items = which === "alias" ? aliasItems() : people;
+  const words = p => p.owner ? [p.alias, p.owner.name] : [p.name, ...p.nicknames];
+  if (query) matches = items.filter(p => words(p).some(v => clean(v).includes(query)));
+  else if (showAll) matches = [...items];
   matches.sort((a, b) => label(a).localeCompare(label(b), "ar", { numeric: true }));
   list.replaceChildren(...matches.map(person => {
     const li = make("li");
@@ -166,6 +191,7 @@ function render() {
       card.append(count);
     }
     card.append(make("span", label(person)));
+    if (person.owner && person.owner.name) card.append(make("small", person.owner.name, "owner"));
     li.append(card);
     if (editMode) {
       const x = button("×", () => remove(person), "remove danger");
