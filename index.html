@@ -13,8 +13,7 @@
     <a href="./">Who’s who</a>
     <div class="searchbar">
       <input id="search" type="search" autocomplete="off" placeholder="Search" aria-label="Search a name or nickname">
-      <button id="toggle" type="button" aria-pressed="false">Names</button>
-      <button id="aliasToggle" type="button" aria-pressed="false">Alias</button>
+      <button id="toggle" type="button" aria-pressed="false">All</button>
     </div>
   </nav>
   <aside id="drawer" popover>
@@ -25,18 +24,12 @@
   <main>
     <header id="intro">
       <h1>Who’s who?</h1>
-      <p>Search a name or a nickname, or press “Names”.</p>
+      <p>Search a name or a nickname, or press “All”.</p>
     </header>
-    <form id="addForm" hidden>
-      <h2>Add</h2>
-      <input id="newName" aria-label="Name" placeholder="Name">
-      <input id="newNicks" aria-label="Nicknames" placeholder="Nicknames, separated by commas">
-      <button type="submit">Save</button>
-      <button id="cancelAdd" type="button" class="light">Cancel</button>
-    </form>
     <p id="status" role="status"></p>
     <ul id="results"></ul>
   </main>
+  <dialog id="popup" aria-label="Details"></dialog>
   <script src="script.js"></script>
 </body>
 </html>
