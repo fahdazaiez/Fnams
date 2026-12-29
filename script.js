@@ -105,9 +105,9 @@ function aliasItems() {
   return [...linked, ...people.filter(p => !taken.has(clean(label(p))))];
 }
 // Change one alias inside its name (no value means delete)
-function changeLinked({ owner, i }, value) {
+function changeLinked({ owner, i }, value, name = owner.name) {
   const nicknames = owner.nicknames.flatMap((n, j) => j !== i ? [n] : value ? [value] : []);
-  return commit(owners.map(o => o === owner ? { name: o.name, nicknames } : o), "names");
+  return commit(owners.map(o => o === owner ? { name, nicknames } : o), "names");
 }
 
 // Alias section: one field only
@@ -117,16 +117,23 @@ function aliasEditor(item) {
   field.setAttribute("aria-label", "Alias");
   field.value = item ? label(item) : "";
   const error = make("p", "", "error");
+  // A linked alias also shows the name it belongs to
+  const ownerField = item && item.owner ? make("input", "", "name") : "";
+  if (ownerField) {
+    ownerField.placeholder = "Name";
+    ownerField.setAttribute("aria-label", "Name");
+    ownerField.value = item.owner.name;
+  }
   const actions = make("div", "", "actions");
   actions.append(button("Save", async () => {
     const value = field.value.trim();
     if (!value) { error.textContent = "Enter an alias."; return; }
-    if (item && item.owner) { if (await changeLinked(item, value)) popup.close(); return; }
+    if (item && item.owner) { if (await changeLinked(item, value, ownerField.value.trim())) popup.close(); return; }
     const entry = { name: "", nicknames: [value] };
     const next = item ? people.map(p => p === item ? entry : p) : [...people, entry];
     if (await commit(next)) popup.close();
   }), button("Cancel", () => popup.close(), "light"));
-  open(make("h2", item ? "Edit alias" : "Add alias"), field, error, actions);
+  open(make("h2", item ? "Edit alias" : "Add alias"), field, ownerField, error, actions);
 }
 const edit = item => which === "alias" ? aliasEditor(item) : editor(item);
 
