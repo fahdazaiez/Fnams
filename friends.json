@@ -567,7 +567,10 @@
       "الشريط",
       "القاندة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "الاعما"
+    ]
   },
   {
     "name": "طيبة",
