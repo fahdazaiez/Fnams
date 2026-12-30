@@ -507,7 +507,10 @@
       "بشي",
       "بقية"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "بشي"
+    ]
   },
   {
     "name": "بن غالبة",
