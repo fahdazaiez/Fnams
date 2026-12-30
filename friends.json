@@ -810,7 +810,10 @@
     "nicknames": [
       "موسا"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "موسا"
+    ]
   },
   {
     "name": "لطيف",
