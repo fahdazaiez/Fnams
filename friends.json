@@ -584,7 +584,8 @@
   },
   {
     "name": "السكلي",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "فتحالله",
