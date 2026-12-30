@@ -423,7 +423,8 @@
   },
   {
     "name": "بن عاشمة",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "فرحات",
