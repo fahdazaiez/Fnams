@@ -92,7 +92,10 @@
     "nicknames": [
       "شعة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "شعة"
+    ]
   },
   {
     "name": "يونس",
