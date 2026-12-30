@@ -445,7 +445,8 @@
   },
   {
     "name": "وناس",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "بن عاشمة",
