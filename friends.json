@@ -37,7 +37,10 @@
       "عجار",
       "لفلوف"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "الحلو"
+    ]
   },
   {
     "name": "بن عون",
