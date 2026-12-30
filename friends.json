@@ -742,7 +742,10 @@
     "nicknames": [
       "الفرشيشي"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "الفرشيشي"
+    ]
   },
   {
     "name": "السخيري",
