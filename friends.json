@@ -510,7 +510,10 @@
       "مسيرين",
       "وزانة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "الدامي"
+    ]
   },
   {
     "name": "بو زعبية",
