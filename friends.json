@@ -712,7 +712,10 @@
       "مكي",
       "زيزي"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "زيزي"
+    ]
   },
   {
     "name": "الرياحي",
