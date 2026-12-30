@@ -300,7 +300,10 @@
       "القعلول",
       "السمرة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "السمرة"
+    ]
   },
   {
     "name": "عاشور",
