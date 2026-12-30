@@ -210,7 +210,10 @@
       "باشاليا",
       "كتريش"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "باشاليا"
+    ]
   },
   {
     "name": "بن عبد السلام",
