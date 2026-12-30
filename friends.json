@@ -529,7 +529,10 @@
       "لعقيب",
       "زغونة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "الدزاير"
+    ]
   },
   {
     "name": "بن عبد النبي",
