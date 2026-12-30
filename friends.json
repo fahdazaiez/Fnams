@@ -709,7 +709,10 @@
     "nicknames": [
       "صمصوم"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "صمصوم"
+    ]
   },
   {
     "name": "صحراوي",
