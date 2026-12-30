@@ -458,7 +458,10 @@
     "nicknames": [
       "العطرة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "العطرة"
+    ]
   },
   {
     "name": "بن نجمة",
