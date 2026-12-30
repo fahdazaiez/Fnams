@@ -137,7 +137,10 @@
       "النع",
       "الفيل"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "الفيل"
+    ]
   },
   {
     "name": "بن سعد",
