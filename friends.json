@@ -522,7 +522,8 @@
   },
   {
     "name": "كرواط",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "فنيش",
