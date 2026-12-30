@@ -581,7 +581,8 @@
   },
   {
     "name": "بوبكر",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "سعييد",
