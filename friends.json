@@ -377,7 +377,10 @@
     "nicknames": [
       "العانس"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "العانس"
+    ]
   },
   {
     "name": "حفيظ",
