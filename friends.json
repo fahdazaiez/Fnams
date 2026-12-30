@@ -502,7 +502,10 @@
     "nicknames": [
       "العترة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "العترة"
+    ]
   },
   {
     "name": "الهاني",
