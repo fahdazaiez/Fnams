@@ -299,7 +299,8 @@
   },
   {
     "name": "المخازني",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "الساحلي",
