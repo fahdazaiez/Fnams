@@ -353,7 +353,8 @@
   },
   {
     "name": "بالاعور",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "حميدة",
