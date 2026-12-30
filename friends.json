@@ -228,7 +228,10 @@
       "الشراعي",
       "قلنزي"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "الشراعي"
+    ]
   },
   {
     "name": "ساسي",
