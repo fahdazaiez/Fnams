@@ -287,7 +287,8 @@
   },
   {
     "name": "الباجي",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "المخازني",
