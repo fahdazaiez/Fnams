@@ -953,6 +953,9 @@
       "الربي",
       "الغزال"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "الربي"
+    ]
   }
 ]
