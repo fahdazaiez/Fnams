@@ -206,7 +206,10 @@
       "قرو",
       "سليمان"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "سليمان"
+    ]
   },
   {
     "name": "سلام",
