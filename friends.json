@@ -549,7 +549,10 @@
     "nicknames": [
       "قسيمة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "قسيمة"
+    ]
   },
   {
     "name": "تومية",
