@@ -292,7 +292,10 @@
       "كمسار",
       "قميص"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "بالاعور"
+    ]
   },
   {
     "name": "السنوسي",
