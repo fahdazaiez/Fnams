@@ -314,7 +314,10 @@
       "ساكنت",
       "تعاه"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "تعاه"
+    ]
   },
   {
     "name": "بن غرسة",
