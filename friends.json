@@ -819,7 +819,10 @@
     "nicknames": [
       "سكساك"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "سكساك"
+    ]
   },
   {
     "name": "المسعدي",
