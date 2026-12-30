@@ -77,7 +77,8 @@
   },
   {
     "name": "العريبي",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "عزيز",
