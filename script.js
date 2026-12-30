@@ -107,7 +107,20 @@ function aliasItems() {
 // Change one alias inside its name (no value means delete)
 function changeLinked({ owner, i }, value, name = owner.name) {
   const nicknames = owner.nicknames.flatMap((n, j) => j !== i ? [n] : value ? [value] : []);
-  return commit(owners.map(o => o === owner ? { name, nicknames } : o), "names");
+  return commit(owners.map(o => o === owner ? { ...o, name, nicknames,
+    checkedAliases: (o.checkedAliases || []).flatMap(a => a !== o.nicknames[i] ? [a] : value ? [value] : []) } : o), "names");
+}
+
+// Ticks: names keep "checked", linked aliases are listed in "checkedAliases"
+const isTicked = item => item.owner ? (item.owner.checkedAliases || []).includes(item.alias) : !!item.checked;
+async function tick(item) {
+  let ok;
+  if (item.owner) {
+    const current = item.owner.checkedAliases || [];
+    const checkedAliases = isTicked(item) ? current.filter(a => a !== item.alias) : [...current, item.alias];
+    ok = await commit(owners.map(o => o === item.owner ? { ...o, checkedAliases } : o), "names");
+  } else ok = await commit(people.map(p => p === item ? { ...p, checked: !p.checked } : p));
+  if (ok) render();
 }
 
 // Alias section: one field only
@@ -130,7 +143,7 @@ function aliasEditor(item) {
     if (!value) { error.textContent = "Enter an alias."; return; }
     if (item && item.owner) { if (await changeLinked(item, value, ownerField.value.trim())) popup.close(); return; }
     const entry = { name: "", nicknames: [value] };
-    const next = item ? people.map(p => p === item ? entry : p) : [...people, entry];
+    const next = item ? people.map(p => p === item ? { ...p, ...entry } : p) : [...people, entry];
     if (await commit(next)) popup.close();
   }), button("Cancel", () => popup.close(), "light"));
   open(make("h2", item ? "Edit alias" : "Add alias"), field, ownerField, error, actions);
@@ -170,7 +183,7 @@ function editor(person) {
     const entry = { name: name.value.trim(),
       nicknames: [...rows.querySelectorAll("input")].map(f => f.value.trim()).filter(Boolean) };
     if (!entry.name && !entry.nicknames.length) { error.textContent = "Enter a name or an alias."; return; }
-    const next = person ? people.map(p => p === person ? entry : p) : [...people, entry];
+    const next = person ? people.map(p => p === person ? { ...p, ...entry } : p) : [...people, entry];
     if (await commit(next)) popup.close();
   };
   const actions = make("div", "", "actions");
@@ -199,7 +212,12 @@ function render() {
     }
     card.append(make("span", label(person)));
     if (person.owner && person.owner.name) card.append(make("small", person.owner.name, "owner"));
-    li.append(card);
+    const box = button(isTicked(person) ? "✓" : "", () => tick(person), "tick");
+    box.disabled = !editMode;
+    box.setAttribute("role", "checkbox");
+    box.setAttribute("aria-checked", isTicked(person));
+    box.setAttribute("aria-label", "Check " + label(person));
+    li.append(box, card);
     if (editMode) {
       const x = button("×", () => remove(person), "remove danger");
       x.setAttribute("aria-label", "Delete " + label(person));
