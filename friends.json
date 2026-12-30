@@ -432,7 +432,10 @@
     "nicknames": [
       "سطل"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "سطل"
+    ]
   },
   {
     "name": "بن سالم",
