@@ -446,7 +446,10 @@
       "قملة",
       "بوقديدة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "بوقديدة"
+    ]
   },
   {
     "name": "الحناشي",
