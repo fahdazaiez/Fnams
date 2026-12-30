@@ -94,7 +94,10 @@
       "قراقيشو",
       "دولة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "الهشهاشي"
+    ]
   },
   {
     "name": "العريبي",
