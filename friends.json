@@ -689,7 +689,10 @@
       "المدب",
       "غومة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "المدب"
+    ]
   },
   {
     "name": "بوبكر",
