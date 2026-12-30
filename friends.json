@@ -138,7 +138,10 @@
       "لوزير",
       "الدهاش"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "البطان"
+    ]
   },
   {
     "name": "المانسي",
