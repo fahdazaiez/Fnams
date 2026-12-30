@@ -725,7 +725,10 @@
     "nicknames": [
       "جبرية"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "جبرية"
+    ]
   },
   {
     "name": "بن علية",
