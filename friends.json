@@ -298,7 +298,8 @@
   },
   {
     "name": "الساحلي",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "المزاهي",
