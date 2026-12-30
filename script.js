@@ -217,7 +217,9 @@ function render() {
     box.setAttribute("role", "checkbox");
     box.setAttribute("aria-checked", isTicked(person));
     box.setAttribute("aria-label", "Check " + label(person));
-    li.append(box, card);
+    const wrap = make("div", "", "wrap");
+    wrap.append(card, box);
+    li.append(wrap);
     if (editMode) {
       const x = button("×", () => remove(person), "remove danger");
       x.setAttribute("aria-label", "Delete " + label(person));
