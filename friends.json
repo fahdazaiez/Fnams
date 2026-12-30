@@ -560,7 +560,10 @@
     "nicknames": [
       "الهامل"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "الهامل"
+    ]
   },
   {
     "name": "الكلبوسي",
