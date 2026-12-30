@@ -657,13 +657,9 @@
   },
   {
     "name": "معروف",
-    "nicknames": [
-      "العترة"
-    ],
+    "nicknames": [],
     "checked": true,
-    "checkedAliases": [
-      "العترة"
-    ]
+    "checkedAliases": []
   },
   {
     "name": "الهاني",
