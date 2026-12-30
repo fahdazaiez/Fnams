@@ -101,7 +101,10 @@
       "الناكوع",
       "غرسة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "البوصطاجي"
+    ]
   },
   {
     "name": "برقاش",
