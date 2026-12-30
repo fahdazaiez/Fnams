@@ -394,7 +394,8 @@
   },
   {
     "name": "فندري",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "لحاج احمد",
