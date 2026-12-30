@@ -129,7 +129,10 @@
       "حمام",
       "بيزي"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "اللص"
+    ]
   },
   {
     "name": "الصويد",
