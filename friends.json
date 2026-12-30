@@ -937,7 +937,10 @@
     "nicknames": [
       "العاشق"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "العاشق"
+    ]
   },
   {
     "name": "الدالي",
