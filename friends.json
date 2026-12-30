@@ -65,7 +65,10 @@
       "كوسة",
       "لورا"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "كوسة"
+    ]
   },
   {
     "name": "عمامو",
