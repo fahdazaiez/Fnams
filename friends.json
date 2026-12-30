@@ -554,7 +554,8 @@
   },
   {
     "name": "جديد",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "سعيد",
