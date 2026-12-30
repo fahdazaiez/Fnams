@@ -283,7 +283,10 @@
       "بوجدكا",
       "طويلة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "شق"
+    ]
   },
   {
     "name": "رحيم",
