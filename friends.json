@@ -600,6 +600,7 @@
   },
   {
     "name": "التوي",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   }
 ]
