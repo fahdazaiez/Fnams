@@ -806,7 +806,10 @@
     "nicknames": [
       "عقوب"
     ],
-    "checked": false
+    "checked": false,
+    "checkedAliases": [
+      "عقوب"
+    ]
   },
   {
     "name": "بن فرح",
