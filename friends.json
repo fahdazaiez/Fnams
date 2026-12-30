@@ -480,7 +480,10 @@
       "كنالو",
       "قننو"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "كنالو"
+    ]
   },
   {
     "name": "حمودة",
