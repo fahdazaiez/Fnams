@@ -239,7 +239,8 @@
   },
   {
     "name": "الاسود",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "الصيادي",
