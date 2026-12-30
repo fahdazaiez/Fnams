@@ -20,7 +20,10 @@
       "مزعزع",
       "الخبير"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "الخبير"
+    ]
   },
   {
     "name": "عطية",
