@@ -381,7 +381,10 @@
       "معة",
       "بوجادية"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "بوجادية"
+    ]
   },
   {
     "name": "الباجي",
