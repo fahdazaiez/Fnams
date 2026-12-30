@@ -650,7 +650,10 @@
     "nicknames": [
       "جلول"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "جلول"
+    ]
   },
   {
     "name": "حاج مبروك",
