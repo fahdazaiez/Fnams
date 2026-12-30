@@ -806,7 +806,10 @@
     "nicknames": [
       "فنيرة"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "فنيرة"
+    ]
   },
   {
     "name": "زععبوب",
