@@ -247,7 +247,10 @@
       "بوليس",
       "ميسا"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "بوليس"
+    ]
   },
   {
     "name": "بلعيد",
