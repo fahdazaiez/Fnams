@@ -902,7 +902,10 @@
     "nicknames": [
       "الدرويش"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "الدرويش"
+    ]
   },
   {
     "name": "العياشي",
