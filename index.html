@@ -9,12 +9,17 @@
 </head>
 <body>
   <nav>
-    <button id="menuButton" type="button" popovertarget="drawer" aria-label="Open menu">☰</button>
-    <a href="./">Who’s who</a>
-    <div class="searchbar">
-      <input id="search" type="search" autocomplete="off" placeholder="Search" aria-label="Search a name or nickname">
-      <button id="toggle" type="button" aria-pressed="false">All</button>
+    <div class="top">
+      <button id="menuButton" type="button" popovertarget="drawer" aria-label="Open menu">☰</button>
+      <div class="searchbox">
+        <input id="search" type="search" autocomplete="off" placeholder="Search" aria-label="Search a name or alias">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      </div>
+    </div>
+    <div class="tabs">
+      <button id="toggle" type="button" aria-pressed="false">Families</button>
       <button id="aliasToggle" type="button" aria-pressed="false">Alias</button>
+      <button id="personToggle" type="button" aria-pressed="false">Alias-Person</button>
     </div>
   </nav>
   <aside id="drawer" popover>
@@ -25,7 +30,7 @@
   <main>
     <header id="intro">
       <h1>Who’s who?</h1>
-      <p>Search a name or a nickname, or press “All”.</p>
+      <p>Search a name or a nickname, or press “Families”.</p>
     </header>
     <p id="status" role="status"></p>
     <ul id="results"></ul>

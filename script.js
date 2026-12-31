@@ -6,7 +6,7 @@ let owners = [], ownersSha = null;
 let which = "names", showAll = false, editMode = false, busy = false, code = "";
 
 async function request(options, target = which) {
-  const res = await fetch("/api/friends" + (target === "alias" ? "?list=alias" : ""), { cache: "no-store", ...options });
+  const res = await fetch("/api/friends" + (target === "names" ? "" : "?list=" + target), { cache: "no-store", ...options });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error || "Server error."), { status: res.status });
   return data;
@@ -70,7 +70,7 @@ async function commit(next, target = which) {
 
 // Ignore capitals, accents and extra spaces
 const clean = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-const label = p => p.owner ? p.alias : which === "alias" ? p.nicknames[0] || p.name : p.name || p.nicknames.join(" / ");
+const label = p => p.owner ? p.alias : which !== "names" ? p.nicknames[0] || p.name : p.name || p.nicknames.join(" / ");
 
 function make(tag, text, className) {
   const el = document.createElement(tag);
@@ -148,7 +148,7 @@ function aliasEditor(item) {
   }), button("Cancel", () => popup.close(), "light"));
   open(make("h2", item ? "Edit alias" : "Add alias"), field, ownerField, error, actions);
 }
-const edit = item => which === "alias" ? aliasEditor(item) : editor(item);
+const edit = item => which !== "names" ? aliasEditor(item) : editor(item);
 
 async function remove(item) {
   const from = item.owner && item.owner.name ? " from " + item.owner.name : "";
@@ -229,7 +229,7 @@ function render() {
   }));
   $("intro").hidden = showAll || !!query;
   statusText.textContent = matches.length
-    ? matches.length + " " + (which === "alias" ? (matches.length === 1 ? "alias" : "aliases") : (matches.length === 1 ? "family" : "families"))
+    ? matches.length + " " + (which !== "names" ? (matches.length === 1 ? "alias" : "aliases") : (matches.length === 1 ? "family" : "families"))
     : query ? "No result." : showAll ? "The list is empty." : "";
 }
 
@@ -239,6 +239,7 @@ function setView(all, edit = false) {
   input.value = "";
   toggle.setAttribute("aria-pressed", all && !edit && which === "names");
   $("aliasToggle").setAttribute("aria-pressed", all && !edit && which === "alias");
+  $("personToggle").setAttribute("aria-pressed", all && !edit && which === "person");
   render();
 }
 
@@ -252,6 +253,7 @@ async function openList(name) {
 }
 toggle.addEventListener("click", () => openList("names"));
 $("aliasToggle").addEventListener("click", () => openList("alias"));
+$("personToggle").addEventListener("click", () => openList("person"));
 $("addToggle").addEventListener("click", async () => {
   drawer.hidePopover();
   if (await unlock()) edit();
