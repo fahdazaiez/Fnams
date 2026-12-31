@@ -569,7 +569,8 @@
   },
   {
     "name": "فريح",
-    "nicknames": []
+    "nicknames": [],
+    "checked": true
   },
   {
     "name": "فندري",
