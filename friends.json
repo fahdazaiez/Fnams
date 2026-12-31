@@ -949,7 +949,10 @@
     "nicknames": [
       "مستيري"
     ],
-    "checked": true
+    "checked": true,
+    "checkedAliases": [
+      "مستيري"
+    ]
   },
   {
     "name": "الفندري",
